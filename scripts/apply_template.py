@@ -4,6 +4,8 @@
     python apply_template.py --root "F:/Games/My Game" --name "My Game"
 
 Never overwrites: files that already exist are listed as "kept" so Claude can merge by hand.
+Checks --id (letter, then letters or digits, max 64, not a C# keyword or Windows reserved name), --env
+(capitals, digits, underscore) and --name (no quote, backslash or control character) first; a bad value exits 2 and writes nothing.
 Fills __NAME__ (display name), __ID__ (C# namespace and folder, e.g. MyGame), __LOWER__ (mygame),
 __ENV__ (environment variable prefix, e.g. MYGAME) and __DATE__ in file names and contents.
 Also adds missing .gitignore lines, writes gamekit.json if there is none, and prints
@@ -14,6 +16,15 @@ import datetime
 import json
 import re
 from pathlib import Path
+
+ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9]{0,63}$")
+ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+CS_KEYWORDS = set("""abstract as base bool break byte case catch char checked class const continue decimal default delegate
+do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface
+internal is lock long namespace new null object operator out override params private protected public readonly ref
+return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong
+unchecked unsafe ushort using virtual void volatile while""".split())
+WINDOWS_RESERVED = {"con", "prn", "aux", "nul"} | {f"{d}{n}" for d in ("com", "lpt") for n in range(1, 10)}
 
 KIT = Path(__file__).resolve().parents[1]
 TEMPLATES = KIT / "templates"
@@ -27,6 +38,20 @@ def default_id(name):
     parts = re.findall(r"[A-Za-z0-9]+", name)
     ident = "".join(p[:1].upper() + p[1:] for p in parts) or "Game"
     return ident if not ident[0].isdigit() else "Game" + ident
+
+
+def input_problems(name, ident, env):
+    """Why these values may not be used. They become folder names and C# / JSON text, so they are checked first."""
+    bad = []
+    if not ID_RE.match(ident):
+        bad.append(f"--id {ident!r}: use a letter then letters or digits only, at most 64 characters")
+    elif ident in CS_KEYWORDS or ident.lower() in WINDOWS_RESERVED:
+        bad.append(f"--id {ident!r}: a C# keyword or Windows reserved name; pick another")
+    if not ENV_RE.match(env):
+        bad.append(f"--env {env!r}: use capital letters, digits and underscores, starting with a letter")
+    if not name.strip() or any(c in name for c in ('"', chr(92))) or any(ord(c) < 32 for c in name):
+        bad.append(f"--name {name!r}: must not be empty or contain a double quote, a backslash or control characters")
+    return bad
 
 
 def tokens(name, ident, env):
@@ -48,6 +73,8 @@ def copy_tree(src, root, toks, dry):
             continue
         rel = Path(fill(str(path.relative_to(src)), toks))
         dest = root / rel
+        if root.resolve() not in (dest.resolve(), *dest.resolve().parents):
+            raise SystemExit(f"refusing to write outside the root: {dest}")
         if dest.exists():
             kept.append(str(rel))
             continue
@@ -79,8 +106,12 @@ def main():
     args = ap.parse_args()
 
     root = args.root.resolve()
-    ident = args.id or default_id(args.name)
-    toks = tokens(args.name, ident, args.env or ident.upper())
+    ident = args.id if args.id is not None else default_id(args.name)
+    env = args.env if args.env is not None else ident.upper()
+    problems = input_problems(args.name, ident, env)
+    if problems:
+        ap.error("nothing was written. " + "; ".join(problems))
+    toks = tokens(args.name, ident, env)
     report = {"root": str(root), "id": ident, "written": [], "kept": []}
     for part in ("Unity", "automation"):
         w, k = copy_tree(TEMPLATES / part, root / part, toks, args.dry_run)

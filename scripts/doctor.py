@@ -173,6 +173,14 @@ class Doctor:
         else:
             self.add("modules", "2D modules", "ok", ", ".join(mods) if mods else "core only")
 
+    def orientation(self):
+        o = self.kit.get("orientation", "portrait")
+        if o in ("portrait", "landscape"):
+            self.add("orientation", "Orientation", "ok", o)
+        else:
+            self.add("orientation", "Orientation", "warn", f"'{o}' is not portrait or landscape (the build uses portrait)",
+                     "set \"orientation\" in gamekit.json to portrait or landscape")
+
     def comfyui(self):
         if self.kit.get("art", "comfyui") != "comfyui":
             return
@@ -202,6 +210,7 @@ class Doctor:
         self.unity_cli()
         self.python_deps()
         self.modules2d()
+        self.orientation()
         self.comfyui()
         return self.results
 

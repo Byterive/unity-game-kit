@@ -17,6 +17,17 @@ namespace __ID__.EditorTools
     {
         static string ProjectRoot => Directory.GetParent(Application.dataPath).FullName;
 
+        /// <summary>The game root (the folder with gamekit.json and automation/): ProjectRoot itself when the Unity project is at the repo root, else the folder above Unity/. Falls back to the parent of ProjectRoot.</summary>
+        static string GameRoot
+        {
+            get
+            {
+                for (var dir = new DirectoryInfo(ProjectRoot); dir != null; dir = dir.Parent)
+                    if (File.Exists(Path.Combine(dir.FullName, "gamekit.json"))) return dir.FullName;
+                return Directory.GetParent(ProjectRoot).FullName;
+            }
+        }
+
         static bool HasArg(string name) => Environment.GetCommandLineArgs().Contains(name);
 
         static string ArgValue(string name)

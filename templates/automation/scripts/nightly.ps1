@@ -12,7 +12,13 @@ param([switch]$Build, [switch]$WithClaude)
 
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $config = Get-Content (Join-Path $root "automation\config.json") -Raw | ConvertFrom-Json
-$lock = Join-Path (Join-Path $root $config.unityProject) "Temp\UnityLockfile"
+$rootFull = ([System.IO.Path]::GetFullPath("$root")).TrimEnd("\")
+$project = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($rootFull, [string]$config.unityProject)).TrimEnd("\")
+if ($project -ne $rootFull -and -not $project.StartsWith($rootFull + "\", [System.StringComparison]::OrdinalIgnoreCase)) {
+    Write-Host "unityProject in automation\config.json points outside the game folder ($project). Keep it inside $rootFull."
+    exit 1
+}
+$lock = Join-Path $project "Temp\UnityLockfile"
 if (Test-Path $lock) {
     Write-Host "Unity Editor has the project open; skipping nightly run."
     exit 0

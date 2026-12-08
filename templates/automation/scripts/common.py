@@ -15,14 +15,28 @@ def load_asset_types():
     return json.loads((AUTOMATION / "asset-types.json").read_text(encoding="utf-8"))
 
 
+def inside(path, base, what):
+    """Resolves path and refuses it when it is not base itself or somewhere under base."""
+    p = Path(path).resolve()
+    if p != base and base not in p.parents:
+        raise SystemExit(f"{what} points outside {base}: {p}. Keep it inside the game folder.")
+    return p
+
+
 def unity_project(config=None):
     config = config or load_config()
-    return (ROOT / config["unityProject"]).resolve()
+    return inside(ROOT / str(config["unityProject"]), ROOT, "unityProject in automation/config.json")
 
 
 def review_dir(config=None):
     config = config or load_config()
-    return ROOT / config.get("reviewDir", "ArtReview")
+    return inside(ROOT / str(config.get("reviewDir", "ArtReview")), ROOT, "reviewDir in automation/config.json")
+
+
+def asset_target(asset_type, safe, config=None):
+    """The Unity file an approved asset replaces: asset-types.json 'target' under the Unity project, nothing outside it."""
+    project = unity_project(config)
+    return inside(project / asset_type["target"].format(name=safe), project, "target in automation/asset-types.json")
 
 
 def style_line():

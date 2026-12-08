@@ -12,7 +12,11 @@ param([string]$Apk = "")
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $config = Get-Content (Join-Path $root "automation\config.json") -Raw | ConvertFrom-Json
-$project = Join-Path $root $config.unityProject
+$rootFull = ([System.IO.Path]::GetFullPath("$root")).TrimEnd("\")
+$project = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($rootFull, [string]$config.unityProject)).TrimEnd("\")
+if ($project -ne $rootFull -and -not $project.StartsWith($rootFull + "\", [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "unityProject in automation\config.json points outside the game folder ($project). Keep it inside $rootFull."
+}
 if (-not $Apk) { $Apk = Join-Path $root "Builds\Android\__ID__.apk" }
 if (-not (Test-Path $Apk)) { throw "No APK at $Apk. Build one first: run_unity.ps1 -Method BuildAndroid" }
 

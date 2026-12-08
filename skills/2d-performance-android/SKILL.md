@@ -15,8 +15,9 @@ description: Use when profiling or optimizing a 2D Unity game, or preparing an A
 
 ## Android release
 Building and signing is `/build-android` (APK for the phone, signed bundle for Play); this skill only keeps the rules in mind.
-- IL2CPP and ARM64 are required for Play; ship an AAB, use an APK only for local tests.
-- Play also sets a minimum target API level for new apps and updates. As of 2026-11-04 it is API 36 (Android 16) since 2026-08-31. It rises every year, so check the current number on Google's "Target API level requirements" page before a release. Native code may also need 16 KB page-size support; check the same page.
+- Play requires the matching 64-bit version of every 32-bit native architecture you ship. Google's Unity steps for 64-bit are IL2CPP with ARM64 ticked (https://developer.android.com/google/play/requirements/64-bit). Ship an AAB, use an APK only for local tests.
+- Play also sets a minimum target API level for new apps and updates. As of 2026-11-04 it is API 36 (Android 16) since 2026-08-31. It rises every year, so check the current number on Google's "Target API level requirements" page before a release.
+- 16 KB page sizes (https://developer.android.com/guide/practices/page-sizes, read 2026-12-09): apps targeting Android 15 (API level 35) or higher must support 16 KB memory pages on 64-bit devices on Google Play, and from 2027-02-01 updates that do not cannot be released. This concerns native (NDK) libraries, including those from SDKs. Google's Unity guide says Unity 2021, 2022 and 6 support it but names no patch version, so check your editor version and plugins.
 - Release minify/strip on; add `link.xml` if stripping breaks reflection.
 - Keystore and passwords stay outside the repo; back them up. Never commit them.
 - Launch the built output on a device before calling it done.

@@ -23,7 +23,7 @@ platform: android
 | `version` | 0.1.0 | Version players see |
 | `versionCode` | 1 | Must go up by at least 1 for every Play upload |
 
-Every build also sets portrait, IL2CPP and ARM64 (Google Play requires 64-bit). To apply them without building: **__NAME__ > Automation > Apply Android Player Settings**.
+Every build also sets the orientation from `gamekit.json` (`portrait` or `landscape`, default portrait), IL2CPP and ARM64 (Google's Unity steps for the 64-bit version Google Play requires). To apply them without building: **__NAME__ > Automation > Apply Android Player Settings**.
 
 ## Development APK on your phone
 

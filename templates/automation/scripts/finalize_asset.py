@@ -5,7 +5,8 @@
 Steps: remove the background (sprite and icon types), trim, pad to square, resize,
 save as a real PNG at the target path from asset-types.json. The file it replaces is
 copied to ArtReview/<type>_<name>/replaced_<time>.png first, so nothing is lost.
-Add --dry-run to write the result only to ArtReview/<type>_<name>/final.png.
+Add --preview to write only ArtReview/<type>_<name>/final.png (the review folder is created if needed;
+the Unity project, backups and approved.json are not touched). --dry-run is the old name of --preview and still works.
 """
 import argparse
 import json
@@ -80,12 +81,16 @@ def main():
     ap.add_argument("--type", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--pick", required=True, type=Path, help="The option you approved")
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--preview", "--dry-run", dest="preview", action="store_true",
+                    help="Write only ArtReview/<type>_<name>/final.png, nothing in the Unity project (--dry-run is the old name)")
     args = ap.parse_args()
+    if "--dry-run" in sys.argv:
+        print("note: --dry-run is now --preview; it writes ArtReview/<type>_<name>/final.png and nothing else.", file=sys.stderr)
 
     cfg = common.load_config()
     t = common.load_asset_types()[args.type]
     folder, safe = common.asset_folder(args.type, args.name, cfg)
+    target = common.asset_target(t, safe, cfg)  # refuses a path outside the Unity project before anything is written
     folder.mkdir(parents=True, exist_ok=True)
 
     img = Image.open(args.pick)
@@ -98,8 +103,7 @@ def main():
     img.save(final, format="PNG")
     result = {"final": str(final), "pick": str(args.pick)}
 
-    if not args.dry_run:
-        target = common.unity_project(cfg) / t["target"].format(name=safe)
+    if not args.preview:
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists():
             backup = folder / f"replaced_{time.strftime('%Y%m%d-%H%M%S')}.png"

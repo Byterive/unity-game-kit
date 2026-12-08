@@ -51,7 +51,19 @@ namespace __ID__.EditorTools
             return path;
         }
 
-        static string ReportsDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "automation", "reports"));
+        // Same lookup as Automation.GameRoot (this file is its own assembly): the folder holding gamekit.json, so it works with the Unity project at the repo root or in Unity/.
+        static string GameRoot
+        {
+            get
+            {
+                string project = Directory.GetParent(Application.dataPath).FullName;
+                for (var dir = new DirectoryInfo(project); dir != null; dir = dir.Parent)
+                    if (File.Exists(Path.Combine(dir.FullName, "gamekit.json"))) return dir.FullName;
+                return Directory.GetParent(project).FullName;
+            }
+        }
+
+        static string ReportsDir => Path.GetFullPath(Path.Combine(GameRoot, "automation", "reports"));
 
         class ResultWriter : ICallbacks
         {

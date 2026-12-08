@@ -24,6 +24,13 @@ namespace __ID__.EditorTools
             public AndroidConfig android = new AndroidConfig();
         }
 
+        // Only the key this file needs from gamekit.json (JsonUtility ignores the rest).
+        [Serializable]
+        class KitConfig
+        {
+            public string orientation = "portrait";
+        }
+
         [Serializable]
         class AndroidConfig
         {
@@ -38,7 +45,7 @@ namespace __ID__.EditorTools
         public static void ApplyPlayerSettingsMenu()
         {
             string id = ApplyAndroidSettings(release: false);
-            Debug.Log($"__NAME__: Player Settings applied ({PlayerSettings.productName}, {id}, portrait, IL2CPP ARM64).");
+            Debug.Log($"__NAME__: Player Settings applied ({PlayerSettings.productName}, {id}, {PlayerSettings.defaultInterfaceOrientation}, IL2CPP ARM64).");
         }
 
         /// <summary>Applies the Android Player Settings from automation/config.json.</summary>
@@ -110,7 +117,7 @@ namespace __ID__.EditorTools
             }
         }
 
-        /// <summary>Sets name, package id, version, portrait and what Google Play requires (IL2CPP, ARM64). Returns the package id.</summary>
+        /// <summary>Sets name, package id, version, orientation (gamekit.json) and IL2CPP with ARM64 (Google's Unity steps for Play's 64-bit requirement). Returns the package id.</summary>
         static string ApplyAndroidSettings(bool release)
         {
             var cfg = LoadAndroidConfig();
@@ -128,7 +135,7 @@ namespace __ID__.EditorTools
             PlayerSettings.SetApplicationIdentifier(android, id);
             if (!string.IsNullOrWhiteSpace(cfg.version)) PlayerSettings.bundleVersion = cfg.version;
             if (cfg.versionCode > 0) PlayerSettings.Android.bundleVersionCode = cfg.versionCode;
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.defaultInterfaceOrientation = LoadOrientation();
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             AssetDatabase.SaveAssets();
@@ -155,9 +162,36 @@ namespace __ID__.EditorTools
             return true;
         }
 
+        /// <summary>The "orientation" answer from gamekit.json: "portrait" (default) or "landscape" (LandscapeLeft). Anything else warns and uses portrait.</summary>
+        static UIOrientation LoadOrientation()
+        {
+            string value = "portrait";
+            string path = Path.Combine(GameRoot, "gamekit.json");
+            if (File.Exists(path))
+            {
+                try
+                {
+                    string v = JsonUtility.FromJson<KitConfig>(File.ReadAllText(path))?.orientation;
+                    if (!string.IsNullOrWhiteSpace(v)) value = v.Trim().ToLowerInvariant();
+                }
+                catch (ArgumentException e)
+                {
+                    Debug.LogWarning($"__NAME__: gamekit.json could not be read ({e.Message}); using portrait.");
+                }
+            }
+            switch (value)
+            {
+                case "portrait": return UIOrientation.Portrait;
+                case "landscape": return UIOrientation.LandscapeLeft;
+                default:
+                    Debug.LogWarning($"__NAME__: orientation \"{value}\" in gamekit.json is not portrait or landscape; using portrait.");
+                    return UIOrientation.Portrait;
+            }
+        }
+
         static AndroidConfig LoadAndroidConfig()
         {
-            string path = Path.Combine(ProjectRoot, "..", "automation", "config.json");
+            string path = Path.Combine(GameRoot, "automation", "config.json");
             if (!File.Exists(path)) return new AndroidConfig();
             return JsonUtility.FromJson<AutomationConfig>(File.ReadAllText(path))?.android ?? new AndroidConfig();
         }
@@ -172,7 +206,7 @@ namespace __ID__.EditorTools
         static string ArtifactPath(string ext)
         {
             string name = ext == ".aab" ? $"__ID__-{LoadAndroidConfig().version}{ext}" : "__ID__" + ext;
-            return Path.GetFullPath(Path.Combine(ProjectRoot, "..", "Builds", "Android", name));
+            return Path.GetFullPath(Path.Combine(GameRoot, "Builds", "Android", name));
         }
     }
 }
