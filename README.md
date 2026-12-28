@@ -4,7 +4,9 @@
 
 The same Unity setup every time, and it tells you what is missing.
 
-Version 0.3.1 · MIT · Works with Claude Code
+Made by [Byterive](https://byterive.com).
+
+Version 0.3.2 · MIT · Works with Claude Code
 
 ## What it does
 
@@ -159,6 +161,10 @@ More in the [how-to](https://github.com/Byterive/kit/blob/main/docs/howto/02-uni
 ```
 python scripts/test_modules.py
 ```
+
+## Support
+
+Ask a question or report a problem on the [issues page](https://github.com/Byterive/unity-game-kit/issues). Don't put private data in a public issue.
 
 ## Licence
 

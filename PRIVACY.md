@@ -3,12 +3,12 @@ title: unity-game-kit privacy policy
 summary: What unity-game-kit reads, writes and sends, how long data is kept, and how to contact us.
 keywords: [unity-game-kit, privacy, data, policy]
 status: confirmed
-updated: 2026-12-09
+updated: 2026-12-29
 ---
 
 # unity-game-kit privacy
 
-This page says what unity-game-kit does with your data. It applies to unity-game-kit version 0.2 and later, until a newer version of this file replaces it. Date: 2026-12-09.
+This page says what unity-game-kit does with your data. It applies to unity-game-kit version 0.2 and later, until a newer version of this file replaces it. Date: 2026-12-29.
 
 ## What it reads
 On session start, a hook runs `scripts/doctor.py --brief`, which uses only the Python standard library. In a project with a `gamekit.json` it reads your project files and checks whether ComfyUI answers at the address in `comfyUrl` in `automation/config.json` (default `http://127.0.0.1:8188`). It prints one line if setup items need attention, and stays silent in any other project.
@@ -35,7 +35,7 @@ We do not design unity-game-kit for people under 18, and we do not knowingly col
 unity-game-kit runs inside Claude Code. Claude Code and the other tools it works with handle your data under their own terms. This page covers only unity-game-kit.
 
 ## Contact
-Use the contact details on [byterive.com](https://byterive.com). We do not publish an email address for privacy questions yet.
+Use the contact details on [byterive.com](https://byterive.com), or open an issue at [github.com/Byterive/unity-game-kit/issues](https://github.com/Byterive/unity-game-kit/issues) for questions and problem reports. Don't put private data in a public issue.
 
 Unity, ComfyUI, Android and Google Play are trademarks of their owners; this project is not affiliated with them.
 
