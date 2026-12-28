@@ -6,6 +6,8 @@ The same Unity setup every time, and it tells you what is missing.
 
 Made by [Byterive](https://byterive.com).
 
+NetSuite and integration studio. We connect business systems and share our tools.
+
 Version 0.3.2 · MIT · Works with Claude Code
 
 ## What it does
@@ -170,6 +172,6 @@ Ask a question or report a problem on the [issues page](https://github.com/Byter
 
 License: MIT. Copyright (c) 2026 Junaid Iqbal (Byterive).
 
-Unity, ComfyUI, Android and Google Play are trademarks of their owners; this project is not affiliated with them.
+Unity, ComfyUI, Android, Google Play and NetSuite are trademarks of their owners; this project is not affiliated with them.
 
 *Independent project by Byterive. Not affiliated with or endorsed by Anthropic.* · [byterive.com](https://byterive.com)
